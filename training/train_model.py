@@ -1,4 +1,5 @@
 import csv
+import joblib
 from pathlib import Path
 
 from sklearn.ensemble import RandomForestClassifier
@@ -8,6 +9,7 @@ from sklearn.model_selection import train_test_split
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = PROJECT_ROOT / "data" / "raw" / "landmarks.csv"
+MODEL_PATH = PROJECT_ROOT / "models" / "asl_classifier.joblib"
 
 
 def load_dataset() -> tuple[list[list[float]], list[str]]:
@@ -62,6 +64,10 @@ def main() -> None:
     accuracy = accuracy_score(y_test, predictions)
 
     print(f"Accuracy: {accuracy:.3f}")
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, MODEL_PATH)
+
+    print(f"Saved model to: {MODEL_PATH}")
 
 
 if __name__ == "__main__":
