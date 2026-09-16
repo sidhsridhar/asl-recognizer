@@ -44,6 +44,22 @@ def save_sample(label: str, features: list[float]) -> None:
         writer.writerow([label, *features])
 
 
+def count_existing_samples(label: str) -> int:
+    if not DATA_PATH.exists():
+        return 0
+
+    count = 0
+
+    with DATA_PATH.open("r", newline="") as file:
+        reader = csv.reader(file)
+
+        for row in reader:
+            if row and row[0] == label:
+                count += 1
+
+    return count
+
+
 def main() -> None:
     args = parse_args()
     label = args.label.upper()
@@ -65,7 +81,8 @@ def main() -> None:
     collecting = False
     countdown_start = None
     last_sample_time = 0.0
-    samples_collected = 0
+    samples_collected = count_existing_samples(label)
+    print(f"Existing samples for {label}: {samples_collected}")
 
     with vision.HandLandmarker.create_from_options(options) as landmarker:
         while True:
