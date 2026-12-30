@@ -33,7 +33,14 @@ def parse_args() -> argparse.Namespace:
         type=str,
         help="Letter to collect, for example: A",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--samples", type=int, default=SAMPLE_TARGET,
+        help="Total samples to reach for this letter, including existing samples.",
+    )
+    args = parser.parse_args()
+    if args.samples < 1:
+        parser.error("--samples must be positive")
+    return args
 
 
 def save_sample(label: str, features: list[float]) -> None:
@@ -63,8 +70,9 @@ def count_existing_samples(label: str) -> int:
 def main() -> None:
     args = parse_args()
     label = args.label.upper()
+    sample_target = args.samples
 
-    if len(label) != 1 or not label.isalpha():
+    if len(label) != 1 or label not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
         raise ValueError("Label must be a single letter A-Z.")
 
     base_options = python.BaseOptions(model_asset_path=str(MODEL_PATH))
@@ -134,12 +142,12 @@ def main() -> None:
 
                     print(
                         f"Saved {label}: "
-                        f"{samples_collected}/{SAMPLE_TARGET}"
+                        f"{samples_collected}/{sample_target}"
                     )
 
-                if samples_collected >= SAMPLE_TARGET:
+                if samples_collected >= sample_target:
                     collecting = False
-                    print(f"Finished collecting {SAMPLE_TARGET} samples for {label}")
+                    print(f"Finished collecting {sample_target} samples for {label}")
 
             cv2.putText(
                 frame,
@@ -153,7 +161,7 @@ def main() -> None:
 
             cv2.putText(
                 frame,
-                f"Samples: {samples_collected}/{SAMPLE_TARGET}",
+                f"Samples: {samples_collected}/{sample_target}",
                 (20, 80),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.8,
@@ -186,7 +194,7 @@ def main() -> None:
                 key == ord("s")
                 and not collecting
                 and countdown_start is None
-                and samples_collected < SAMPLE_TARGET
+                and samples_collected < sample_target
             ):
                 countdown_start = time.monotonic()
 

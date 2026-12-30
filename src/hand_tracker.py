@@ -2,7 +2,7 @@ import cv2
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
-from feature_extractor import extract_features
+
 
 
 MODEL_PATH = "models/hand_landmarker.task"
@@ -39,11 +39,7 @@ def main() -> None:
             if result.hand_landmarks:
                 height, width, _ = frame.shape
 
-                features = extract_features(result.hand_landmarks[0])
-
-                print(f"Feature count: {len(features)}")
-                print(f"First 6 features: {[round(value, 3) for value in features[:6]]}")
-
+                
                 for hand_landmarks in result.hand_landmarks:
                     for landmark in hand_landmarks:
                         x = int(landmark.x * width)
